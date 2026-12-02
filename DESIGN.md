@@ -198,7 +198,7 @@ pub const Exception = enum(u8) {
     trap_0 = 32,       // … through trap_15 = 47
     _,
 
-    pub fn vectorAddr(e: Exception) u32;   // @intFromEnum(e) * 4
+    pub fn vectorAddr(e: Exception) u32;   // @backingInt(e) * 4
 };
 
 /// Extra data for the group-0 (address error) 7-word stack frame.
@@ -499,11 +499,10 @@ turns `zig build sst` red.
 
 ### 5.3 CI
 
-- `zig build test` and the full SST suite on every pull request and every push
-  to `main` (`.github/workflows/ci.yml`). Unit tests run in Debug, ReleaseSafe
-  and ReleaseFast — release codegen has its own overflow and safety semantics,
-  and Debug alone never exercises them. The ~2 GB SST fetch is done per run;
-  the Zig build cache is keyed on the `build.zig.zon` hash and the mode.
+- `zig build test` and the full SST suite on every pull request
+  (`.github/workflows/ci.yml`). Unit tests run in `debug`, `safe`, and `fast`.
+  `debug` alone never exercises release codegen. The SST fetch is about 2 GB
+  per run. The Zig build cache key includes the `build.zig.zon` hash and the mode.
 
 ### 5.4 Group 0 fault frames
 
