@@ -1,7 +1,7 @@
 # z68k — Motorola 68000 Emulator in Zig
 
 Design document. Target: a standalone, reusable MC68000 core, later consumed by a
-Sega Genesis emulator (separate repo). Toolchain: Zig 0.16.0.
+Sega Genesis emulator (separate repo). Toolchain: Zig 0.17.1.
 
 ## 1. Goals & Principles
 
@@ -664,10 +664,9 @@ it on a page of zeroes. The invariants are the ones no expected-value table can
 express: no panic, time always moves, `halted` is sticky, the SR round-trips
 through `toInt`/`fromInt`, and `reset` recovers from any state.
 
-`zig build fuzz --fuzz` is the coverage-guided form; it does not build under
-Zig 0.16.0 (a type error in the shipped `test_runner.zig`, not ours). The same
-body therefore also runs as a fixed-seed PRNG soak in `zig build test` — ~2,000
-runs of 200 steps, about a second — so it is exercised in CI regardless.
+`zig build fuzz --fuzz` is the coverage-guided form. The same body also runs
+as a fixed-seed PRNG soak in `zig build test`, about 2,000 runs of 200 steps,
+so CI exercises it without the fuzzer.
 
 It found one thing worth writing down: **the step that takes a double bus fault
 costs zero cycles.** `enterException` abandons the half-written frame and

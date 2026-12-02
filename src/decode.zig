@@ -79,14 +79,14 @@ pub const EaMode = enum {
 pub const EaClass = std.EnumSet(EaMode);
 
 fn classOf(comptime modes: []const EaMode) EaClass {
-    var set = EaClass.initEmpty();
+    var set: EaClass = .empty;
     for (modes) |m| set.insert(m);
     return set;
 }
 
 /// Addressing-mode classes from the M68000 PRM. Used to reject illegal operand
 /// combinations while the table is being built, so no runtime check is needed.
-pub const ea_all: EaClass = EaClass.initFull();
+pub const ea_all: EaClass = .full;
 pub const ea_control: EaClass = classOf(&.{
     .addr_ind, .addr_disp, .addr_index, .abs_word, .abs_long, .pc_disp, .pc_index,
 });
@@ -385,7 +385,7 @@ pub fn decodeOne(op: u16) Instr {
                             else => illegal,
                         };
                     }
-                    const size: Size = @enumFromInt(size_field);
+                    const size: Size = @fromBackingInt(@intCast(size_field));
                     const ea = EaMode.decode(mode, reg) orelse break :blk illegal;
                     if (!ea_data_alterable.contains(ea)) break :blk illegal;
                     break :blk .{
@@ -431,7 +431,7 @@ pub fn decodeOne(op: u16) Instr {
             }
 
             // ADDQ/SUBQ: 0101 ddd s ss mmm rrr (s: 0 = add, 1 = sub).
-            const size: Size = @enumFromInt(size_field);
+            const size: Size = @fromBackingInt(@intCast(size_field));
             const ea = EaMode.decode(mode, reg) orelse break :blk illegal;
             // Byte can never touch An; word/long can (no flags, always long).
             const allowed = if (size == .byte) ea_data_alterable else ea_alterable;
@@ -473,7 +473,7 @@ pub fn decodeOne(op: u16) Instr {
             const ea = EaMode.decode(mode, reg) orelse break :blk illegal;
             switch (opmode) {
                 0, 1, 2 => {
-                    const size: Size = @enumFromInt(opmode);
+                    const size: Size = @fromBackingInt(@intCast(opmode));
                     const allowed = if (size == .byte) ea_data else ea_all;
                     if (!allowed.contains(ea)) break :blk illegal;
                     break :blk .{ .mnemonic = .cmp, .size = size, .base_cycles = 4 };
@@ -487,7 +487,7 @@ pub fn decodeOne(op: u16) Instr {
                     // ea==addr_reg: the (Ay)+,(Ax)+ pair form: a plain read,
                     // never a Dn destination, so it can't collide with EOR's
                     // own data_reg case just below.
-                    const size: Size = @enumFromInt(opmode - 4);
+                    const size: Size = @fromBackingInt(@intCast(opmode - 4));
                     if (ea == .addr_reg) {
                         // Flat fixed overhead only: CMPM has two independent
                         // (An)+ reads, each of which can fault on its own, so
@@ -531,7 +531,7 @@ fn decodeAluLine(op: u16, mode: u3, reg: u3, er_mn: Mnemonic, re_mn: Mnemonic, a
 
     return switch (opmode) {
         0, 1, 2 => blk: {
-            const size: Size = @enumFromInt(opmode);
+            const size: Size = @fromBackingInt(@intCast(opmode));
             const allowed = if (size == .byte) ea_data else ea_all;
             if (!allowed.contains(ea)) break :blk illegal;
             // Flat base; long's extra 2-cycle ALU pass is added by the
@@ -542,7 +542,7 @@ fn decodeAluLine(op: u16, mode: u3, reg: u3, er_mn: Mnemonic, re_mn: Mnemonic, a
         // `opAluA`) once a faulting read can no longer happen.
         3 => if (a_mn) |m| .{ .mnemonic = m, .size = .word, .base_cycles = 4 } else illegal,
         4, 5, 6 => blk: {
-            const size: Size = @enumFromInt(opmode - 4);
+            const size: Size = @fromBackingInt(@intCast(opmode - 4));
             if (x_mn) |xm| {
                 if (ea == .data_reg) {
                     break :blk .{ .mnemonic = xm, .size = size, .base_cycles = if (size == .long) @as(u8, 8) else 4 };
@@ -635,7 +635,7 @@ fn decodeShift(op: u16, mode: u3, reg: u3) Instr {
         return .{ .mnemonic = shiftMnemonic(ty, left), .size = .word, .base_cycles = 8 };
     }
 
-    const size: Size = @enumFromInt(size_field);
+    const size: Size = @fromBackingInt(@intCast(size_field));
     const ty: u2 = @truncate(op >> 3);
     return .{
         .mnemonic = shiftMnemonic(ty, left),
@@ -695,7 +695,7 @@ fn decodeMovep(op: u16) Instr {
 fn decodeImmediateAlu(op: u16, mode: u3, reg: u3) Instr {
     const size_field: u2 = @truncate(op >> 6);
     if (size_field == 0b11) return illegal;
-    const size: Size = @enumFromInt(size_field);
+    const size: Size = @fromBackingInt(@intCast(size_field));
 
     const mn: ?Mnemonic = switch (@as(u8, @truncate(op >> 8))) {
         0x00 => .ori,

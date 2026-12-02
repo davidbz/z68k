@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
         with:
-          version: "0.16.0"
+          version: "0.17.1"
       - name: Check formatting
         run: zig fmt --check src/
 
@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest] #os: [ubuntu-latest, ubuntu-latest]
-        zig: ["0.16.0"]
+        zig: ["0.17.1"]
         # Debug alone leaves release codegen and its different overflow
         # and safety semantics unverified.
         optimize: [Debug, ReleaseSafe, ReleaseFast]
@@ -76,16 +76,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
         with:
-          version: "0.16.0"
+          version: "0.17.1"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             .zig-cache
             ~/.cache/zig
             ~/Library/Caches/zig
-          key: zig-${{ runner.os }}-0.16.0-${{ hashFiles('build.zig.zon') }}
+          key: zig-${{ runner.os }}-0.17.1-${{ hashFiles('build.zig.zon') }}
           restore-keys: |
-            zig-${{ runner.os }}-0.16.0-
+            zig-${{ runner.os }}-0.17.1-
             zig-${{ runner.os }}-
       - name: Fetch test data
         run: tools/fetch_tests.sh

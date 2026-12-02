@@ -123,11 +123,11 @@ pub const Exception = enum(u8) {
 
     pub fn autovector(level: u3) Exception {
         std.debug.assert(level != 0);
-        return @enumFromInt(24 + @as(u8, level));
+        return @fromBackingInt(@intCast(24 + @as(u8, level)));
     }
 
     pub fn vectorAddr(e: Exception) u32 {
-        return @as(u32, @intFromEnum(e)) * 4;
+        return @as(u32, @backingInt(e)) * 4;
     }
 
     /// Group 0 exceptions push the 7-word frame instead of the 3-word one.

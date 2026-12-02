@@ -44,7 +44,7 @@ jobs:
 
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
         with:
-          version: "0.16.0"
+          version: "0.17.1"
 
       # A tag can be cut from any commit, so don't trust that CI already
       # covered it. This is the only gate on what consumers will fetch.

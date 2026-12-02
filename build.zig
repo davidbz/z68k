@@ -56,7 +56,7 @@ pub fn build(b: *std.Build) void {
     const sst_run = b.addRunArtifact(sst);
     sst_run.setCwd(b.path(".")); // testdata/ is resolved relative to the project
     sst_run.step.dependOn(b.getInstallStep());
-    if (b.args) |args| sst_run.addArgs(args);
+    sst_run.addPassthruArgs();
     b.step("sst", "Run the SingleStepTests conformance suite (needs testdata/)")
         .dependOn(&sst_run.step);
 
@@ -72,7 +72,7 @@ pub fn build(b: *std.Build) void {
     const amiga_run = b.addRunArtifact(amiga);
     amiga_run.setCwd(b.path(".")); // roms/ is resolved relative to the project
     amiga_run.step.dependOn(b.getInstallStep());
-    if (b.args) |args| amiga_run.addArgs(args);
+    amiga_run.addPassthruArgs();
     b.step("amiga", "Boot an Amiga ROM (needs roms/; see examples/amiga.zig)")
         .dependOn(&amiga_run.step);
 }
