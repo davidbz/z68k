@@ -31,7 +31,7 @@ TRAPV — plus the exception machinery and data-dependent divide timing.
 
 ## Requirements
 
-- Zig 0.16.0
+- Zig 0.17.1
 
 No other dependencies.
 

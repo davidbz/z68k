@@ -43,7 +43,7 @@ const max_accesses = 256;
 /// per encoding is 8 KiB of always-present state, so the flag needs no
 /// allocation and costs a bit-set per case when it is on.
 var census = false;
-var executed = std.StaticBitSet(1 << 16).initEmpty();
+var executed: std.StaticBitSet(1 << 16) = .empty;
 
 // ---------------------------------------------------------------- binary format
 
@@ -653,26 +653,26 @@ pub fn main(init: std.process.Init) !void {
 /// families with holes are listed — a full one has nothing to say. `illegal`
 /// covers every unassigned encoding, so it is never expected to be complete.
 fn reportCensus() void {
-    const fields = @typeInfo(m68k.decode.Mnemonic).@"enum".fields;
-    var seen = [_]u32{0} ** fields.len;
-    var total = [_]u32{0} ** fields.len;
+    const info = @typeInfo(m68k.decode.Mnemonic).@"enum";
+    var seen: [info.field_names.len]u32 = @splat(0);
+    var total: [info.field_names.len]u32 = @splat(0);
     for (0..1 << 16) |op| {
-        const i = @intFromEnum(m68k.decode.table[op].mnemonic);
+        const i = @backingInt(m68k.decode.table[op].mnemonic);
         total[i] += 1;
         if (executed.isSet(op)) seen[i] += 1;
     }
 
     std.debug.print("\nopcode census: {d} of 65536 encodings executed\n", .{executed.count()});
-    inline for (fields) |f| {
-        if (seen[f.value] < total[f.value])
-            std.debug.print("  {s:<10} {d:>5} of {d:>5}\n", .{ f.name, seen[f.value], total[f.value] });
+    inline for (info.field_names, info.field_values) |name, value| {
+        if (seen[value] < total[value])
+            std.debug.print("  {s:<10} {d:>5} of {d:>5}\n", .{ name, seen[value], total[value] });
     }
 }
 
 // ------------------------------------------------------------------------ tests
 
 test "supervisor state image puts ssp in a7" {
-    var ram = [_]u8{0} ** 0x100;
+    var ram: [0x100]u8 = @splat(0);
     var bus = TrackedBus{ .ram = &ram };
     const words = [_]RamWord{.{ .addr = 0x10, .value = 0xABCD }};
 
@@ -703,7 +703,7 @@ test "supervisor state image puts ssp in a7" {
 }
 
 test "user-mode state image puts usp in a7" {
-    var ram = [_]u8{0} ** 0x100;
+    var ram: [0x100]u8 = @splat(0);
     var bus = TrackedBus{ .ram = &ram };
 
     const s = State{ .usp = 0x1000, .ssp = 0x8000, .sr = 0x0000, .pc = 0x404 };
@@ -731,7 +731,7 @@ test "mismatch names the location" {
 }
 
 test "decoder rejects a bad header" {
-    const junk = [_]u8{0} ** 16;
+    const junk: [16]u8 = @splat(0);
     try std.testing.expectError(error.BadMagic, Decoder.init(&junk));
     try std.testing.expectError(error.Truncated, Decoder.init(&.{}));
 }
@@ -794,7 +794,7 @@ test "transaction block keeps data cycles and drops the rest" {
 }
 
 test "bus comparison ignores the undriven half of the data bus" {
-    var ram = [_]u8{0} ** 0x100;
+    var ram: [0x100]u8 = @splat(0);
     var bus = TrackedBus{ .ram = &ram };
     bus.write8(0x21, 0x42);
     _ = bus.read16(0x20);

@@ -1916,7 +1916,7 @@ pub fn Core(comptime BusT: type) type {
 
         fn opTrap(ctx: *Ctx, op: u16) Fault!void {
             const n: u8 = @truncate(op & 0xF);
-            ctx.trap_vector = @enumFromInt(@intFromEnum(Exception.trap_0) + n);
+            ctx.trap_vector = @fromBackingInt(@intCast(@backingInt(Exception.trap_0) + n));
             return Fault.Trap;
         }
 

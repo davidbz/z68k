@@ -7,11 +7,6 @@
 //! never do, from states the suite never enters. The interesting failures are
 //! the ones no expected-value table can express: a panic, an odd address on a
 //! word cycle, a step that costs nothing, a CPU that un-halts itself.
-//!
-//! `--fuzz` does not build under Zig 0.16.0 — its own `test_runner.zig:566`
-//! passes a `builtin.StackTrace` where `debug.writeStackTrace` wants a
-//! `debug.StackTrace`. That is why the soak test exists: same body, same
-//! invariants, PRNG instead of coverage feedback, and it runs in CI today.
 
 const std = @import("std");
 const m68k = @import("m68k");
