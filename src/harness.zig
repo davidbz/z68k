@@ -43,7 +43,7 @@ const max_accesses = 256;
 /// per encoding is 8 KiB of always-present state, so the flag needs no
 /// allocation and costs a bit-set per case when it is on.
 var census = false;
-var executed: std.StaticBitSet(1 << 16) = .empty;
+var executed: std.bit_set.Static(1 << 16) = .empty;
 
 // ---------------------------------------------------------------- binary format
 
