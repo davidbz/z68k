@@ -40,11 +40,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest] #os: [ubuntu-latest, ubuntu-latest]
+        os: [ubuntu-latest]
         zig: ["0.17.1"]
-        # Debug alone leaves release codegen and its different overflow
-        # and safety semantics unverified.
-        optimize: [Debug, ReleaseSafe, ReleaseFast]
+        # debug alone leaves release codegen and its overflow and safety
+        # semantics unverified.
+        optimize: [debug, safe, fast]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
