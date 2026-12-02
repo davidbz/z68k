@@ -38,7 +38,7 @@ No other dependencies.
 ## Use as a dependency
 
 ```sh
-zig fetch --save git+https://github.com/davidbz/z68k#v0.0.2
+zig fetch --save git+https://github.com/davidbz/z68k#v0.0.3
 ```
 
 Then wire the `m68k` module into your build:
